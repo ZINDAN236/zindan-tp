@@ -1,0 +1,110 @@
+--// ZINDAN TP GUI - FULL MOBILE (SERVICE STYLE)
+
+--// Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+--// Player
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--// Character / HRP
+local function GetHRP()
+	local Character = Player.Character or Player.CharacterAdded:Wait()
+	return Character:WaitForChild("HumanoidRootPart")
+end
+
+--// Config
+local DISTANCE = 5
+local lastCFrame = nil
+local isOpen = true
+
+--// ScreenGui
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "zindan"
+GUI.ResetOnSpawn = false
+GUI.Parent = PlayerGui
+
+--// Floating Toggle Button
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.fromScale(0.13, 0.08)
+ToggleBtn.Position = UDim2.fromScale(0.83, 0.75)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+ToggleBtn.Text = "Z"
+ToggleBtn.TextColor3 = Color3.new(1,1,1)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.TextSize = 26
+ToggleBtn.Parent = GUI
+
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+
+--// Main Frame
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.fromScale(0.32, 0.45)
+Frame.Position = UDim2.fromScale(0.05, 0.3)
+Frame.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+Frame.BackgroundTransparency = 0.2
+Frame.BorderSizePixel = 0
+Frame.Parent = GUI
+
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 18)
+
+--// Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -20, 0, 40)
+Title.Position = UDim2.new(0, 10, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "zindan"
+Title.TextColor3 = Color3.fromRGB(255, 80, 80)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Frame
+
+--// Button Creator
+local function CreateButton(text, yPos)
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1, -30, 0, 50)
+	Btn.Position = UDim2.new(0, 15, 0, yPos)
+	Btn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+	Btn.BackgroundTransparency = 0.15
+	Btn.Text = text
+	Btn.TextColor3 = Color3.fromRGB(255, 200, 200)
+	Btn.Font = Enum.Font.GothamBold
+	Btn.TextSize = 18
+	Btn.Parent = Frame
+
+	Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 14)
+	return Btn
+end
+
+--// Buttons
+local ForwardBtn = CreateButton("⬆ Forward", 60)
+local BackBtn    = CreateButton("⬇ Back", 120)
+local SyncBtn    = CreateButton("🔄 D-Sync", 180)
+
+--// Teleport Logic
+ForwardBtn.MouseButton1Click:Connect(function()
+	local HRP = GetHRP()
+	lastCFrame = HRP.CFrame
+	HRP.CFrame = HRP.CFrame + (HRP.CFrame.LookVector * DISTANCE)
+end)
+
+BackBtn.MouseButton1Click:Connect(function()
+	local HRP = GetHRP()
+	lastCFrame = HRP.CFrame
+	HRP.CFrame = HRP.CFrame - (HRP.CFrame.LookVector * DISTANCE)
+end)
+
+SyncBtn.MouseButton1Click:Connect(function()
+	if lastCFrame then
+		GetHRP().CFrame = lastCFrame
+	end
+end)
+
+--// Toggle GUI (Mobile Tap)
+ToggleBtn.MouseButton1Click:Connect(function()
+	isOpen = not isOpen
+	Frame.Visible = isOpen
+end)
